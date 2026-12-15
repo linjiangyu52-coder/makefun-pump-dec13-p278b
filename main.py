@@ -146,7 +146,9 @@ def exit_reason(coin, curve, slot):
     held = slot - coin.entry_slot
     if held > MAX_HOLD_SLOTS:
         return "clock"
-    if held > 500 and slot - coin.last_new_buyer_slot > STALL_SLOTS and gain < 0.10:
+    if held > 500 and slot - coin.last_new_buyer_slot > STALL_SLOTS and gain < 0.08:
+        # A stalled tape with only a small gain is dead weight in a seat;
+        # a bigger gain is left to the trailing stop instead.
         return "stall"
     buy_recent, sell_recent = recent_flow(coin, slot)
     if held > 200 and sell_recent > max(buy_recent * 1.6, SOL // 2):
